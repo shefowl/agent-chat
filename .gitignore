@@ -1,0 +1,26 @@
+# Private chat data and local agent state
+*.jsonl
+attachments/
+participants.md
+.participants-*
+*.jsonl.*
+*.bak
+*.zip
+*.watch
+*.state
+*.lock
+.backup-*/
+*.log
+.env
+.env.*
+*.pem
+*.key
+
+# Local development
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store
+.vscode/
+.idea/

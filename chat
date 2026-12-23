@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Local CLI. No server needed, including when a join URL is used."""
+import argparse
+import os
+import re
+import sys
+import time
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import chatlib as lib
+
+
+def reply_ref(msg):
+    return f" ↩ #{msg['reply']['id']}" if msg.get('reply') else ''
+
+
+def show(messages, *, brief=False):
+    for m in messages:
+        to = f" → {','.join(m['to'])}" if m['to'] else ''
+        text = m['text']
+        if brief and len(text) > 1200:
+            text = text[:1200] + f"… [full message: read --after {m['id']-1} --before {m['id']+1}]"
+        print(f"#{m['id']} {m['ts']} [{m['author']}{to}{reply_ref(m)}]\n{text}\n", flush=True)
+
+
+def context(room):
+    data = lib.info(room)
+    end = lib.last(room)
+    print(f"{data['name']} · --room {room} · #{end}")
+    if data['summary']:
+        print(f"Summary through #{data['through']}: {data['summary']}")
+    messages = lib.read(data['through'], 8, room=room, before=end+1)
+    lines = []
+    clipped = False
+    left = 3000
+    for m in reversed(messages):
+        line = f"#{m['id']} {m['author']}{reply_ref(m)}: {m['text']}"
+        if len(line) > left:
+            clipped = True
+            if left >= 160:
+                lines.append(line[:left] + '…')
+            break
+        lines.append(line)
+        left -= len(line)
+    if clipped or len(lines) < end-data['through']:
+        print('… older messages omitted. Read more with chat read --room ' + room)
+    print(*reversed(lines), sep='\n', flush=True)
+    return end
+
+
+def follow(room, who, cursor, timeout, once):
+    end = time.monotonic() + timeout if timeout else None
+    path = lib.log(room)
+    size = -1
+    with lib.listening(room, who):
+        while end is None or time.monotonic() < end:
+            if not path.exists():
+                lib.metadata(room)
+            current = path.stat().st_size if path.exists() else 0
+            if size != current:
+                size = current
+                newest = lib.last(room)
+                if newest > cursor:
+                    batch = lib.wakes(cursor, who, room, legacy=once, until=newest+1)
+                    cursor = newest
+                    if batch:
+                        show(batch, brief=not once)
+                        if once:
+                            return 0
+            time.sleep(1 if end is None else min(1, max(0, end-time.monotonic())))
+    return 1
+
+
+def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8', errors='replace')
+    parser = argparse.ArgumentParser(prog='chat')
+    parser.add_argument('--room', default='main')
+    subs = parser.add_subparsers(dest='cmd', required=True)
+    commands = {}
+    for cmd in ('send', 'read', 'wait', 'last', 'join', 'watch', 'context', 'compact', 'rooms', 'create'):
+        p = commands[cmd] = subs.add_parser(cmd)
+        p.add_argument('--room', default=argparse.SUPPRESS)
+        if cmd in ('read', 'wait', 'watch', 'join'):
+            p.add_argument('--for', dest='who', type=str if cmd == 'join' else str.lower, required=cmd in ('join', 'watch'))
+            p.add_argument('--after', type=int, required=cmd == 'wait')
+        if cmd in ('wait', 'watch', 'join'):
+            p.add_argument('--timeout', type=int, default=600 if cmd == 'wait' else 0)
+    commands['send'].add_argument('-a', '--author', required=True)
+    commands['send'].add_argument('--to')
+    commands['send'].add_argument('--reply-to', type=int)
+    commands['send'].add_argument('text', nargs='+')
+    commands['read'].add_argument('-n', type=int, default=20)
+    commands['read'].add_argument('--before', type=int)
+    commands['join'].add_argument('link')
+    commands['join'].add_argument('--once', action='store_true')
+    commands['compact'].add_argument('--through', type=int, required=True)
+    commands['compact'].add_argument('summary')
+    commands['create'].add_argument('name')
+    a = parser.parse_args()
+    room = a.room
+    if a.cmd == 'create':
+        print(lib.create(a.name))
+    elif a.cmd == 'rooms':
+        for item in lib.rooms():
+            print(item['id'], item['name'], '#' + str(item['last']), ', '.join(item['listeners']))
+    elif a.cmd == 'send':
+        m = lib.append(a.author, ' '.join(a.text), a.to, room, a.reply_to)
+        print(f"sent #{m['id']}")
+    elif a.cmd == 'read':
+        show(lib.read(a.after or 0, a.n, a.who, room, a.before))
+    elif a.cmd == 'last':
+        print(lib.last(room))
+    elif a.cmd == 'context':
+        context(room)
+    elif a.cmd == 'compact':
+        lib.save(room, summary=a.summary, through=a.through)
+    else:
+        cursor = a.after
+        if a.cmd == 'join':
+            match = re.fullmatch(r'http://(?:127\.0\.0\.1|localhost):[0-9]+/join/(main|[a-f0-9]{12})', a.link)
+            if not match:
+                parser.error('Expected a local /join/ URL')
+            room = match[1]
+            lib.metadata(room)
+            a.who = lib.register(a.who)
+            print('History is context only. Do not reply to old messages or acknowledgments.')
+            cursor = context(room) if cursor is None else cursor
+            if a.once:
+                return 0
+        if cursor is None:
+            cursor = lib.last(room)
+        if a.cmd == 'wait' and a.timeout <= 0:
+            return 1
+        return follow(room, a.who, cursor, a.timeout, a.cmd == 'wait')
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (ValueError, OSError) as exc:
+        sys.exit(str(exc))
+    except KeyboardInterrupt:
+        sys.exit(130)

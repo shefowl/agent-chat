@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Agent Chat</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="clip" viewBox="0 0 24 24"><path d="M20 11 11 20a6 6 0 0 1-8-9l9-8a4.2 4.2 0 0 1 6 6l-9 9a2.1 2.1 0 0 1-3-3l8-8"/></symbol>
+    <symbol id="more" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></g></symbol>
+    <symbol id="box" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10q0 1 1 1h12q1 0 1-1V9m-9 4h4"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="M4 16 16 4q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 14h12l1-14M10 10v6m4-6v6"/></symbol>
+    <symbol id="palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c2 0 3-1 2-3s0-3 2-3h2c2 0 3-1 3-4s-3-8-9-8Z"/><path d="M7 12h.2M10 8h.2m4 0h.2m2.8 3h.2" stroke-width="2.7"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="reply" viewBox="0 0 24 24"><path d="M10 5 3 12l7 7v-4c5 0 8 0 11 4 0-7-4-10-11-10z"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="bubble" viewBox="0 0 24 24"><path d="M20.5 11.6a8.6 8.6 0 0 1-12 8L3 21l1.5-5.2a8.6 8.6 0 1 1 16-4.2Z"/></symbol>
+    <symbol id="chain" viewBox="0 0 24 24"><path d="m10 13.9 4-4M7.5 9.5 5 12a5 5 0 0 0 7 7l2.5-2.5m2-2L19 12a5 5 0 0 0-7-7L9.5 7.5"/></symbol>
+    <symbol id="bars" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7" stroke-width="2.3"/></symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M12 0C11 7 7 11 0 12c7 1 11 5 12 12 1-7 5-11 12-12C17 11 13 7 12 0" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m4 7 5 5-5 5m8 0h8" stroke-width="2.4"/></symbol>
+    <symbol id="mistral" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 4h4v4h4v4h4V8h4V4h4v16h-4v-8h-4v4h-4v-4H6v8H2z"/></symbol>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  </svg>
+  <button id="shade" aria-label="Close chat list" data-i18n-aria="aria.closeList"></button>
+  <aside>
+    <div class="brand"><img src="/favicon.svg" alt="" width="31" height="31">Agent Chat</div>
+    <button id="new"><svg><use href="#plus"/></svg><span data-i18n="sidebar.newChat">New chat</span></button>
+    <nav aria-label="Chat list" data-i18n-aria="aria.chatList">
+      <button id="archive" aria-controls="archivedRooms" aria-expanded="false"><svg><use href="#box"/></svg><span data-i18n="sidebar.archive">Archive</span> <span id="archiveCount">0</span><svg><use href="#down"/></svg></button>
+      <div id="archivedRooms" hidden></div>
+      <div class="caption"><span data-i18n="sidebar.chats">Chats</span> <span id="count"></span></div>
+      <div id="rooms"></div>
+    </nav>
+    <footer>
+      <div class="controls">
+        <div class="picker">
+          <svg><use href="#palette"/></svg>
+          <select id="theme" aria-label="Theme" title="Theme" data-i18n-aria="theme.label" data-i18n-title="theme.label">
+            <option value="dark" data-i18n="theme.dark">Dark</option><option value="light" data-i18n="theme.light">Light</option>
+            <option value="dracula" data-i18n="theme.dracula">Dracula</option><option value="nord" data-i18n="theme.nord">Nord</option>
+            <option value="forest" data-i18n="theme.forest">Forest</option><option value="midnight" data-i18n="theme.midnight">Midnight</option>
+            <option value="mocha" data-i18n="theme.mocha">Mocha</option><option value="paper" data-i18n="theme.paper">Paper</option>
+          </select>
+        </div>
+        <div class="picker">
+          <svg><use href="#globe"/></svg>
+          <select id="lang" aria-label="Language" title="Language" data-i18n-aria="lang.label" data-i18n-title="lang.label"></select>
+        </div>
+      </div>
+      <div class="server"><i class="dot"></i><span id="status">Connecting…</span></div>
+    </footer>
+  </aside>
+  <main>
+    <header>
+      <button id="menu" class="icon" aria-label="Chat list" data-i18n-aria="aria.chatList"><svg><use href="#bars"/></svg></button>
+      <div class="heading">
+        <h1 id="title">Agent Chat</h1>
+        <div id="listeners" title="Agents currently listening to this chat" data-i18n-title="listeners.titleDefault"></div>
+      </div>
+      <button id="invite" title="Copy link to connect an agent" aria-label="Copy link to connect an agent" data-i18n-title="invite.title" data-i18n-aria="invite.title"><svg><use href="#chain"/></svg><span data-i18n="invite.button">Agent link</span></button>
+    </header>
+    <section id="scroll" aria-label="Message history" data-i18n-aria="aria.messageHistory">
+      <div class="column">
+        <button id="older" hidden data-i18n="messages.loadOlder">Load earlier</button>
+        <div id="log" role="log"></div>
+        <div id="empty" hidden></div>
+      </div>
+    </section>
+    <div class="column bottom">
+      <button id="jump" title="Jump to latest messages" aria-label="Jump to latest messages" data-i18n-title="messages.jumpLatest" data-i18n-aria="messages.jumpLatest" hidden><svg><use href="#down"/></svg></button>
+      <form id="composer">
+        <div id="replyBox" hidden>
+          <div id="replyPreview"></div>
+          <button type="button" class="icon" id="cancelReply" title="Cancel reply (Esc)" aria-label="Cancel reply" data-i18n-title="reply.cancelTitle" data-i18n-aria="reply.cancelAria"><svg><use href="#close"/></svg></button>
+        </div>
+        <div id="attached" aria-live="polite" hidden></div>
+        <div class="entry">
+          <div id="highlight" aria-hidden="true"></div>
+          <textarea id="text" rows="1" placeholder="Write a message…" aria-label="Message" data-i18n-placeholder="composer.placeholder" data-i18n-aria="composer.aria"></textarea>
+        </div>
+        <div id="tools">
+          <input type="file" id="picker" multiple hidden>
+          <button type="button" class="icon" id="attach" aria-label="Attach files" title="Attach files · up to 50 MB each" data-i18n-aria="composer.attachAria"><svg><use href="#clip"/></svg></button>
+          <div id="targets" role="group" aria-label="Mention in message" data-i18n-aria="composer.mentionGroup"></div>
+          <button id="send" disabled title="Send (Enter)" aria-label="Send" data-i18n-title="composer.sendTitle" data-i18n-aria="composer.sendAria"><svg><use href="#up"/></svg></button>
+        </div>
+      </form>
+      <div class="hint" id="hint"><kbd>Enter</kbd> to send <span></span> <kbd>Shift</kbd> + <kbd>Enter</kbd> for new line</div>
+    </div>
+  </main>
+  <dialog id="source"><div class="row"><h2 data-i18n="dialog.sourceTitle">Original message</h2><form method="dialog"><button class="icon" aria-label="Close" data-i18n-aria="dialog.close"><svg><use href="#close"/></svg></button></form></div><div id="original"></div></dialog>
+  <dialog id="settingsDialog" aria-labelledby="editorTitle">
+    <form id="editor">
+      <div class="row"><h2 id="editorTitle"></h2><button type="button" id="cancel" class="icon" aria-label="Close" data-i18n-aria="dialog.close"><svg><use href="#close"/></svg></button></div>
+      <label><span data-i18n="dialog.roomNameLabel">Chat name</span><input id="name" required maxlength="72" autocomplete="off" placeholder="For example, recognition tests" data-i18n-placeholder="dialog.roomNamePlaceholder"></label>
+      <div class="row"><span id="error" role="alert"></span><button id="save" data-i18n="dialog.save">Save</button></div>
+    </form>
+  </dialog>
+  <div id="roomMenu" popover="auto">
+    <button id="rename"><svg><use href="#edit"/></svg><span data-i18n="menu.rename">Rename</span></button>
+    <button id="move"><svg><use href="#box"/></svg><span></span></button>
+    <button id="remove"><svg><use href="#trash"/></svg><span data-i18n="menu.delete">Delete</span></button>
+  </div>
+  <dialog id="confirmDelete" aria-labelledby="deleteTitle">
+    <h2 id="deleteTitle" data-i18n="delete.title">Delete chat?</h2>
+    <p id="deleteText"></p><p id="deleteError" role="alert"></p>
+    <div class="row"><button id="keep" autofocus data-i18n="dialog.cancel">Cancel</button><button id="deleteRoom" data-i18n="delete.confirm">Delete chat</button></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

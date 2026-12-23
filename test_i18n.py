@@ -171,7 +171,7 @@ assert.strictEqual(i18n.shouldSendOnEnter({key: 'Enter', shiftKey: false, isComp
 assert.strictEqual(i18n.shouldSendOnEnter({key: 'Enter', shiftKey: false, isComposing: false, keyCode: 13}, {composing: false, compositionEndedAt: 400, now: 500}), true);
 console.log('OK');
 """
-        proc = subprocess.run(['node', '-e', script], cwd=BASE, capture_output=True, text=True)
+        proc = subprocess.run(['node', '-e', script], cwd=BASE, capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(proc.returncode, 0, f'node failed:\nSTDOUT:{proc.stdout}\nSTDERR:{proc.stderr}')
         self.assertEqual(proc.stdout.strip(), 'OK')
 

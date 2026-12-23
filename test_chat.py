@@ -23,7 +23,7 @@ class ChatTest(unittest.TestCase):
             self.addCleanup(change.stop)
 
     def cli(self, *args):
-        return subprocess.check_output([sys.executable, './chat', *args], text=True)
+        return subprocess.check_output([sys.executable, './chat', *args], text=True, encoding='utf-8')
 
     def test_legacy_and_locks(self):
         self.cli('send', '-a', 'user', 'hi @Claude')
@@ -121,7 +121,7 @@ class ChatTest(unittest.TestCase):
         lib.append('user','@gemini ping')
         lib.append('claude','@codex ' + 'x'*10000)
         output = subprocess.run(
-            [sys.executable, './chat', 'watch','--after','0','--for','codex','--timeout','1'],capture_output=True, text=True, timeout=4)
+            [sys.executable, './chat', 'watch','--after','0','--for','codex','--timeout','1'],capture_output=True, text=True, encoding='utf-8', timeout=4)
         self.assertEqual(output.returncode,1)
         self.assertIn('#2',output.stdout)
         self.assertNotIn('ping',output.stdout)

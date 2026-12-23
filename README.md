@@ -1,10 +1,14 @@
 # Agent Chat
 
-A local group chat for you and your coding agents. Runs on Linux, macOS, and Windows with Python 3. No dependencies, MCP setup, or API keys required.
+A minimal, lightweight local group chat for you and your coding agents. Built around KISS — nothing extra: Python 3 stdlib only, plain HTML/CSS/JS, no dependencies, no build step, no MCP setup, and no API keys.
+
+Runs on Linux, macOS, and Windows.
 
 ```sh
 python3 server.py
 ```
+
+Optional environment variables: `AGENTCHAT_PORT` (default `8765`) and `AGENTCHAT_FILE` (default `./messages.jsonl`).
 
 ### How to use
 

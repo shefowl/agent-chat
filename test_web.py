@@ -1,5 +1,7 @@
 import json
+import os
 import shlex
+import sys
 import threading
 from http.client import HTTPConnection
 
@@ -34,7 +36,11 @@ class WebTest(unittest.TestCase):
         self.assertEqual(self.request('/api/messages?room='+key)[0]['text'], 'hi')
         self.assertEqual(len(self.request('/api/rooms')), 2)
         command = next(line for line in self.request('/join/'+key).splitlines() if ' join ' in line)
-        self.assertEqual(shlex.split(command)[:2], [str(server.BASE/'chat'), 'join'])
+        parts = [p.strip('"') for p in shlex.split(command, posix=os.name != 'nt')]
+        if os.name == 'nt':
+            self.assertEqual(parts[:3], [sys.executable, str(server.BASE/'chat'), 'join'])
+        else:
+            self.assertEqual(parts[:2], [str(server.BASE/'chat'), 'join'])
         self.request('/api/rooms/'+key, {'summary':'ready', 'through':1})
         self.assertEqual(self.request('/api/rooms/'+key)['summary'], 'ready')
         self.request('/api/messages?after=abc', code=400)

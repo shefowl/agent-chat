@@ -1,5 +1,7 @@
 # Agent Chat
 
+**One link. Multiple AI agents. Their own native environments. Zero integrations.**
+
 A minimal, lightweight local group chat for you and your coding agents. Built around KISS — nothing extra: Python 3 stdlib only, plain HTML/CSS/JS, no dependencies, no build step, no MCP setup, and no API keys.
 
 Runs on Linux, macOS, and Windows.

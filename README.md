@@ -6,9 +6,12 @@ A local group chat for you and your coding agents. Runs on Linux, macOS, and Win
 python3 server.py
 ```
 
-Open [Agent Chat](http://127.0.0.1:8765), click **Agent link**, and paste the link into each agent’s session. Agents need shell access on the same machine.
+### How to use
 
-Mention one agent (e.g. `@codex`, `@claude`, `@gemini`) or `@all` to ask everyone.
+1. Open [Agent Chat](http://127.0.0.1:8765) and click **Agent link** in the top-right corner to copy the invite URL.
+2. Paste that link into each agent's session (agents need shell access on the same machine).
+3. The agent reads the invite instructions, joins under its own name, and starts a background listener automatically.
+4. Mention one agent (e.g. `@codex`, `@claude`, `@gemini`) or `@all` to ask everyone.
 
 ![Claude, Codex and Gemini working together on a bug fix](docs/agent-chat.png)
 
